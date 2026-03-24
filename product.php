@@ -4,7 +4,7 @@ require_once 'includes/header.php';
 $db = $conn;
 
 
-$product_id = $_GET['id'] ?? 0;
+$product_id = $_GET['id'] ;
 
 $stmt = $db->prepare("SELECT * FROM products WHERE id = ?");
 $stmt->execute([$product_id]);

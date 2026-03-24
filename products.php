@@ -3,9 +3,14 @@ require_once 'config/db.php';
 require_once 'includes/header.php';
 
 $db = $conn;
-
-$categories = ['electronics' => 'Electronics', 'accessories' => 'Accessories'];
-
+$stmt=$db->query("SELECT `category` FROM `products` GROUP BY category");
+$categories = [];
+foreach ($stmt as $cat){
+    $categories[$cat['category']] = $cat['category'];
+}
+// echo "<pre>";
+// print_r($categories);
+// echo "</pre>";
 $where = [];
 $params = [];
 
@@ -63,7 +68,7 @@ $total_products = count($products);
                                 <select name="category" class="form-select">
                                     <option value="">All Categories</option>
                                     <?php foreach($categories as $key => $value): ?>
-                                    <option value="<?php echo $key; ?>" <?php echo (isset($_GET['category']) && $_GET['category'] == $key) ? 'selected' : ''; ?>>
+                                    <option value="<?php echo $key; ?>" <?php (isset($_GET['category']) && $_GET['category'] == $key) ? 'selected' : ''; ?>>
                                         <?php echo $value; ?>
                                     </option>
                                     <?php endforeach; ?>
@@ -108,9 +113,9 @@ $total_products = count($products);
                             <div class="card-body">
                                 <span class="badge bg-primary mb-2"><?php echo $categories[$product['category']] ?? $product['category']; ?></span>
                                 <h6 class="card-title"><?php echo $product['name']; ?></h6>
-                                <p class="card-text small text-muted"><?php echo mb_substr($product['description'], 0, 60); ?>...</p>
+                                <p class="card-text small text-muted"><?php echo $product['description']; ?>...</p>
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <span class="fw-bold text-primary">$<?php echo number_format($product['price'], 2); ?></span>
+                                    <span class="fw-bold text-primary">$<?php echo $product['price']; ?></span>
                                     <span class="badge bg-<?php echo $product['stock'] > 0 ? 'success' : 'danger'; ?>">
                                         <?php echo $product['stock'] > 0 ? 'In Stock' : 'Out of Stock'; ?>
                                     </span>
@@ -119,7 +124,7 @@ $total_products = count($products);
                             <div class="card-footer bg-transparent">
                                 <div class="d-grid gap-2">
                                     <?php if($product['stock'] > 0): ?>
-                                    <button onclick="addToCart(<?php echo $product['id']; ?>, '<?php echo addslashes($product['name']); ?>', <?php echo $product['price']; ?>, '<?php echo $product['image']; ?>', <?php echo $product['stock']; ?>)" class="btn btn-primary">
+                                    <button onclick="addToCart(<?php echo $product['id']; ?>, '<?php echo $product['name']; ?>', <?php echo $product['price']; ?>, '<?php echo $product['image']; ?>', <?php echo $product['stock']; ?>)" class="btn btn-primary">
                                         <i class="bi bi-cart-plus"></i> Add to Cart
                                     </button>
                                     <?php endif; ?>
@@ -183,7 +188,7 @@ function showMessage(text) {
 
 function updateCartCounter() {
     const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const total = cart.reduce((sum, item) => sum + item.quantity, 0); // حساب المجموع: تستخدم reduce للمرور على كل المنتجات في السلة وجمع كمياتها (quantity). فلو اشتريت "قميصين" و "حذاء واحد"، سيظهر الرقم 3.
     const counter = document.getElementById('cart-counter');
     if (counter) {
         counter.textContent = total;
